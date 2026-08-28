@@ -12,6 +12,7 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 	mcpgrafana "github.com/grafana/mcp-grafana"
+	"github.com/grafana/mcp-grafana/tools/sql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -133,9 +134,9 @@ func TestRunSinglePanelQuery_PostgresDispatch(t *testing.T) {
 			assert.Equal(t, tt.dsType, result.DatasourceType)
 			assert.Equal(t, "postgres-uid", result.DatasourceUID)
 
-			// Result parsing: frames became a tabular SQLQueryResult.
-			sqlResult, ok := result.Results.(*SQLQueryResult)
-			require.True(t, ok, "expected *SQLQueryResult, got %T", result.Results)
+			// Result parsing: frames became a tabular sql.SQLQueryResult.
+			sqlResult, ok := result.Results.(*sql.SQLQueryResult)
+			require.True(t, ok, "expected *sql.SQLQueryResult, got %T", result.Results)
 			assert.Equal(t, []string{"region", "count"}, sqlResult.Columns)
 			require.Len(t, sqlResult.Rows, 2)
 			assert.Equal(t, "us", sqlResult.Rows[0]["region"])
@@ -191,7 +192,7 @@ func TestRunSinglePanelQuery_PostgresEmptyResultHints(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	sqlResult, ok := result.Results.(*SQLQueryResult)
+	sqlResult, ok := result.Results.(*sql.SQLQueryResult)
 	require.True(t, ok)
 	assert.Empty(t, sqlResult.Rows)
 
